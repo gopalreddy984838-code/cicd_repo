@@ -29,7 +29,12 @@ jobs:
         run: |
           echo "Repository: $GITHUB_REPOSITORY"
           echo "Branch: $GITHUB_REF"
-
+      - name: Debug GitHub OIDC Configuration
+        run: |
+          echo "Repository: $GITHUB_REPOSITORY"
+          echo "Branch: $GITHUB_REF"
+          echo "Actor: $GITHUB_ACTOR"
+          echo "Expected role: ${{ secrets.AWS_ROLE_ARN }}"
       # 3. Authenticate AWS using OIDC
       - name: Configure AWS
         uses: aws-actions/configure-aws-credentials@v4
