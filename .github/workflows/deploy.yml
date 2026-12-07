@@ -23,6 +23,6 @@ jobs:
       - name: Configure AWS Credentials using OIDC
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          role-to-assume: arn:aws:iam::961602479317:role/roleforall
           aws-region: ap-south-1
           role-session-name: GitHubActionsOIDCTest
