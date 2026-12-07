@@ -1,6 +1,5 @@
 
 name: Deploy Streamlit to EKS
-
 on:
   push:
     branches:
