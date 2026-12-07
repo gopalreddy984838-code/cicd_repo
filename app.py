@@ -5,7 +5,7 @@ st.set_page_config(
     page_icon="🚀"
 )
 
-st.title("Welcome to AWS EKS!")
+st.title("Welcome to AWS EKS! hi")
 
 st.write("My first Streamlit application deployed using CI/CD.")
 
