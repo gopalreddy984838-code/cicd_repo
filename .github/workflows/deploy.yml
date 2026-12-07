@@ -1,6 +1,8 @@
 
-name: Deploy Streamlit to EKS
+name: Test AWS OIDC Connection
+
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
@@ -9,73 +11,18 @@ permissions:
   id-token: write
   contents: read
 
-env:
-  AWS_REGION: ap-south-1
-  ECR_REPOSITORY: streamlit-demo
-  EKS_CLUSTER_NAME: streamlit-eks
-
 jobs:
-  deploy:
+  test-aws-oidc:
+    name: Verify GitHub to AWS Authentication
     runs-on: ubuntu-latest
 
     steps:
-      # 1. Checkout repository
-      - name: Checkout
+      - name: Checkout Repository
         uses: actions/checkout@v4
 
-      # 2. Check GitHub context
-      - name: Check GitHub context
-        run: |
-          echo "Repository: $GITHUB_REPOSITORY"
-          echo "Branch: $GITHUB_REF"
-      - name: Debug GitHub OIDC Configuration
-        run: |
-          echo "Repository: $GITHUB_REPOSITORY"
-          echo "Branch: $GITHUB_REF"
-          echo "Actor: $GITHUB_ACTOR"
-          echo "Expected role: ${{ secrets.AWS_ROLE_ARN }}"
-      # 3. Authenticate AWS using OIDC
-      - name: Configure AWS
+      - name: Configure AWS Credentials using OIDC
         uses: aws-actions/configure-aws-credentials@v4
         with:
-          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
-          aws-region: ${{ env.AWS_REGION }}
-          role-session-name: GitHubActionsSession
-
-      # 4. Verify AWS authentication
-      - name: Verify AWS Login
-        run: aws sts get-caller-identity
-
-      # 5. Login to ECR
-      - name: Login to ECR
-        id: login-ecr
-        uses: aws-actions/amazon-ecr-login@v2
-
-      # 6. Build and push Docker image
-      - name: Build and Push
-        env:
-          REGISTRY: ${{ steps.login-ecr.outputs.registry }}
-          IMAGE_TAG: ${{ github.sha }}
-        run: |
-          docker build -t $REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG .
-          docker push $REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
-
-      # 7. Configure Kubernetes
-      - name: Update kubeconfig
-        run: |
-          aws eks update-kubeconfig \
-            --region $AWS_REGION \
-            --name $EKS_CLUSTER_NAME
-
-      # 8. Deploy application
-      - name: Deploy Application
-        env:
-          REGISTRY: ${{ steps.login-ecr.outputs.registry }}
-          IMAGE_TAG: ${{ github.sha }}
-        run: |
-          kubectl apply -f k8s/deployment.yaml
-          kubectl apply -f k8s/service.yaml
-          kubectl set image deployment/streamlit-app \
-            streamlit=$REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG
-
-          kubectl rollout status deployment/streamlit-app
+          role-to-assume: ${{ vars.AWS_ROLE_ARN }}
+          aws-region: ap-south-1
+          role-session-name: GitHubActionsOIDCTest
